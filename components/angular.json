@@ -9,18 +9,62 @@
     "@servoy/servoyextracomponents": {
       "projectType": "library",
       "root": "projects/servoyextracomponents",
-      "sourceRoot": "projects/servoyextracomponents/src",
+      "sourceRoot": "projects/servoyextracomponents",
       "prefix": "lib",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/servoyextracomponents/tsconfig.lib.json",
-            "project": "projects/servoyextracomponents/ng-package.json"
+            "outputPath": "dist/servoy/servoyextracomponents",
+            "assets": [
+              "projects/servoyextracomponents/assets"
+            ],
+            "allowedNonPeerDependencies": [
+              "@biacsics/ng-canvas-gauges",
+              "@ng-bootstrap/ng-bootstrap",
+              "bootstrap",
+              "@popperjs/core",
+              "@servoy/ngx-lightbox",
+              "ngx-filesaver",
+              "file-saver",
+              "ng2-file-upload",
+              "@ali-hm/angular-tree-component",
+              "@servoy/angular-tree-grid",
+              "@uppy/angular",
+              "@uppy/companion-client",
+              "@uppy/dashboard",
+              "@uppy/drag-drop",
+              "@uppy/informer",
+              "@uppy/progress-bar",
+              "@uppy/provider-views",
+              "@uppy/core",
+              "@uppy/locales",
+              "@uppy/screen-capture",
+              "@uppy/store-default",
+              "@uppy/thumbnail-generator",
+              "@uppy/tus",
+              "@uppy/status-bar",
+              "@uppy/store-default",
+              "@uppy/utils",
+              "@uppy/webcam",
+              "@angular-slider/ngx-slider",
+              "angular-resizable-element",
+              "ng-select2-component",
+              "@tinymce/tinymce-angular",
+              "tinymce",
+              "tinymce-i18n",
+              "@servoy/canvas-gauges",
+              "rx-dom-html",
+              "@angular/cdk"
+            ]
           },
           "configurations": {
             "production": {
               "tsConfig": "projects/servoyextracomponents/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "compilationMode": "full"
             }
           }
         },
