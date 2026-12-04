@@ -22,28 +22,33 @@ jobs:
         id: find_component_dir
         run: echo "COMPONENT_DIR=$(find . -type d -name 'META-INF' -exec dirname {} \;)" >> $GITHUB_ENV
 
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: ${{ env.COMPONENT_DIR }}/package.json
+
       - name: Use Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22.x'
+          node-version: '26.x'
+          cache: pnpm
+          cache-dependency-path: ${{ env.COMPONENT_DIR }}/pnpm-lock.yaml
 
-      - name: Cache + Restore node_modules
+      - name: Cache + Restore Angular cache
         uses: actions/cache@v6
         with:
-          path: |
-              ${{ env.COMPONENT_DIR }}/.angular
-              ${{ env.COMPONENT_DIR }}/node_modules
-          key: ${{ runner.os }}-node_modules-${{ hashFiles('**/package-lock.json') }}
+          path: ${{ env.COMPONENT_DIR }}/.angular
+          key: ${{ runner.os }}-angular-${{ hashFiles('**/pnpm-lock.yaml') }}
           restore-keys: |
-            ${{ runner.os }}-node_modules-
+            ${{ runner.os }}-angular-
 
       - name: Install dependencies
         working-directory: ${{ env.COMPONENT_DIR }}
-        run: npm install
+        run: pnpm install --frozen-lockfile
 
       - name: Lint
         working-directory: ${{ env.COMPONENT_DIR }}
-        run: npx ng lint @servoy/servoyextracomponents --force --format json --output-file eslint-results.json
+        run: pnpm exec ng lint @servoy/servoyextracomponents --force --format json --output-file eslint-results.json
         continue-on-error: true
 
       - name: Annotate lint results
@@ -54,12 +59,12 @@ jobs:
 
       - name: Test with coverage
         working-directory: ${{ env.COMPONENT_DIR }}
-        run: npm run test:coverage
+        run: pnpm run test:coverage
 
       - name: Coverage summary to job
         if: always()
         working-directory: ${{ env.COMPONENT_DIR }}
-        run: npm run coverage:summary >> $GITHUB_STEP_SUMMARY
+        run: node scripts/coverage-summary.js >> $GITHUB_STEP_SUMMARY
 
       - name: Upload coverage report
         if: always()

@@ -5,24 +5,25 @@
  *   Servoy ships servoy-extra-components with EXACT pinned versions. No lockfile
  *   travels into the generated Servoy solution build, so the package.json pins ARE
  *   the lock. If one @uppy package drifts (e.g. a transitive patch raises its
- *   @uppy/core peer), npm can install two copies of @uppy/core and the Angular
- *   build fails with TS2322 (`#private ... refers to a different member`).
+ *   @uppy/core peer), the package manager can install two copies of @uppy/core and
+ *   the Angular build fails with TS2322 (`#private ... refers to a different member`).
  *
  * What it does:
  *   1. Runs npm-check-updates scoped to /@uppy/ against BOTH package.json files
  *      (root + projects/servoyextracomponents), writing the newest versions in.
  *      ncu does NOT verify peer-consistency by itself.
- *   2. Clean-installs (npm 7+ turns peer conflicts into a hard ERESOLVE error).
- *   3. Asserts `npm ls @uppy/core` resolves to EXACTLY ONE version. If more than
+ *   2. Installs with --strict-peer-dependencies, so a peer conflict is a hard error
+ *      (pnpm only warns about those by default).
+ *   3. Asserts `pnpm why @uppy/core` resolves to EXACTLY ONE version. If more than
  *      one @uppy/core is present, it fails loudly so a future bump can't silently
  *      reintroduce a split.
  *
- * After a green run, build (`npm run build_debug_nowatch`) and review the diff.
- * ncu uses `npx` on demand, so no new devDependency is added to the shipped set.
+ * After a green run, build (`pnpm run build_debug_nowatch`) and review the diff.
+ * ncu runs through `pnpm dlx` on demand, so no new devDependency is added to the shipped set.
  *
  * Usage (from components/):
- *   node scripts/bump-uppy.js            # bump to newest, verify
- *   node scripts/bump-uppy.js --verify   # verify current pins only, no bump
+ *   pnpm run bump-uppy                   # bump to newest, verify
+ *   pnpm run verify-uppy                 # verify current pins only, no bump
  */
 var path = require('path');
 var child_process = require('child_process');
@@ -34,7 +35,7 @@ var UPPY_FILTER = '/@uppy/';
 
 var verifyOnly = process.argv.indexOf('--verify') !== -1;
 
-// npm/npx are .cmd shims on Windows, so these commands must go through a shell.
+// pnpm is a .cmd shim on Windows, so these commands must go through a shell.
 // Every argument below is an internal constant (never user input), so building the
 // command string here does not expose a command-injection surface.
 function run(cmd) {
@@ -51,12 +52,13 @@ function run(cmd) {
 
 function bump(pkgPath) {
     // --packageFile targets a specific package.json; -u writes the updates in place.
-    run('npx npm-check-updates -u --packageFile "' + pkgPath + '" --filter "' + UPPY_FILTER + '"');
+    run('pnpm dlx npm-check-updates -u --packageFile "' + pkgPath + '" --filter "' + UPPY_FILTER + '"');
 }
 
 function assertSingleCore() {
-    console.log('> npm ls @uppy/core --all');
-    var result = child_process.spawnSync('npm ls @uppy/core --all', {
+    // `pnpm why` prints one tree per resolved version, each rooted at "@uppy/core@x.y.z".
+    console.log('> pnpm why @uppy/core');
+    var result = child_process.spawnSync('pnpm why @uppy/core', {
         cwd: COMPONENTS_DIR,
         encoding: 'utf8',
         shell: true
@@ -74,7 +76,7 @@ function assertSingleCore() {
     var unique = Object.keys(versions);
 
     if (unique.length === 0) {
-        throw new Error('Could not find any @uppy/core in the dependency tree. Did npm install run?');
+        throw new Error('Could not find any @uppy/core in the dependency tree. Did pnpm install run?');
     }
     if (unique.length > 1) {
         throw new Error('MULTIPLE @uppy/core versions resolved: ' + unique.join(', ') +
@@ -94,12 +96,12 @@ function main() {
         console.log('Verify-only mode: not changing versions.');
     }
 
-    console.log('Clean install (ERESOLVE here means the pins have a peer conflict)...');
-    run('npm install');
+    console.log('Install (a peer dependency error here means the pins have a peer conflict)...');
+    run('pnpm install --strict-peer-dependencies');
 
     assertSingleCore();
 
-    console.log('\nUppy set is internally consistent. Next: `npm run build_debug_nowatch` and review the package.json diff before committing.');
+    console.log('\nUppy set is internally consistent. Next: `pnpm run build_debug_nowatch` and review the package.json diff before committing.');
 }
 
 try {
