@@ -162,7 +162,7 @@ When adding a new component:
 | `@angular/cdk` | Angular CDK (drag-drop, overlay, etc.) |
 | `@ali-hm/angular-tree-component` | Tree component (dbtreeview, treeview) |
 | `@angular-slider/ngx-slider` | Slider component |
-| `tinymce` / `@tinymce/tinymce-angular` | WYSIWYG editor (htmlarea) |
+| `tinymce` / `@tinymce/tinymce-angular` | WYSIWYG editor (htmlarea); tinymce pinned to 6.x on purpose, see Gotchas |
 | `@uppy/*` | File upload suite (multifileupload) |
 | `@servoy/canvas-gauges` | Gauge rendering |
 | `ng-select2-component` | Token/tag input (select2tokenizer) |
@@ -278,6 +278,12 @@ When changing component properties, handlers, or API:
 - **Legacy files still active.** The AngularJS files in top-level dirs are still used by
   older Servoy runtimes. Don't delete them.
 - **No standalone components.** All are `standalone: false`, declared in the shared module.
+- **TinyMCE is deliberately pinned to 6.x (`"tinymce": "<7"`). Do NOT upgrade it.**
+  TinyMCE 7 and later are licensed under GPL-2.0-or-later; 6.x is MIT. Servoy cannot ship a
+  GPL-licensed editor inside this package, so `pnpm audit` / Dependabot / Snyk findings for
+  `tinymce` (all fixed only in >=7.x) are known and accepted. Any change here needs a license
+  decision first, not a version bump. `@tinymce/tinymce-angular` (MIT) may move freely, it
+  supports TinyMCE 5-8.
 
 ## Cross-Session Knowledge
 

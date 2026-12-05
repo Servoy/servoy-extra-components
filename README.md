@@ -46,4 +46,12 @@ Angular Animate Module - MIT (<https://github.com/angular/bower-angular-animate/
 
 colResizable - MIT and GPL (<http://www.bacubacu.com/colresizable/#license>)
 
+TinyMCE 6.x - MIT (<https://github.com/tinymce/tinymce/blob/6.8.6/LICENSE.md>)
+
+  The HTML area uses TinyMCE and is deliberately kept on the 6.x line (`"tinymce": "<7"` in
+  `components/package.json`). From version 7 on TinyMCE is licensed under GPL-2.0-or-later,
+  which cannot be shipped in this package. Security advisories that are only fixed in TinyMCE
+  7 or later (reported by `pnpm audit`, Dependabot, Snyk) are therefore known and accepted;
+  please do not bump TinyMCE to 7+ without a license decision.
+
 The rest of the content is licensed under the MIT License.
