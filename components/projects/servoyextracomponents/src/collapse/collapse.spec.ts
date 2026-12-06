@@ -284,6 +284,46 @@ describe('ServoyExtraCollapse', () => {
         expect(component.collapsibles()![1].isCollapsed).toBe(false);
     });
 
+    it('show() scrolls the opened collapsible into view (#54)', async () => {
+        vi.useFakeTimers();
+        try {
+            const updated = createDefaultCollapsibles();
+            updated[0].isCollapsed = true;
+            updated[1].isCollapsed = true;
+            fixture.componentRef.setInput('collapsibles', updated);
+            fixture.detectChanges();
+
+            const target = fixture.nativeElement.querySelector('#' + component.servoyApi().getMarkupId() + '-1') as HTMLElement;
+            expect(target).not.toBeNull();
+            // jsdom has no layout, so no scrollIntoView: install a spy on the element itself
+            const scrollIntoView = vi.fn();
+            target.scrollIntoView = scrollIntoView;
+
+            component.show(1);
+            // scrolling waits for the render, so it is not done synchronously
+            expect(scrollIntoView).not.toHaveBeenCalled();
+            vi.runAllTimers();
+            expect(scrollIntoView).toHaveBeenCalledTimes(1);
+            expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'nearest' });
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('hide() does not scroll', async () => {
+        vi.useFakeTimers();
+        try {
+            const target = fixture.nativeElement.querySelector('#' + component.servoyApi().getMarkupId() + '-0') as HTMLElement;
+            const scrollIntoView = vi.fn();
+            target.scrollIntoView = scrollIntoView;
+            component.hide(0);
+            vi.runAllTimers();
+            expect(scrollIntoView).not.toHaveBeenCalled();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it('hide() closes the collapsible at the given index', async () => {
         component.hide(0);
         fixture.detectChanges();

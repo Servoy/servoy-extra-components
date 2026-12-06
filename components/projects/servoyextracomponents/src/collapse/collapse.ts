@@ -104,6 +104,13 @@ export class ServoyExtraCollapse extends ServoyBaseComponent<HTMLDivElement>{
 			index = 0;
 		}
         this.closeOrOpenCollapsiblesAfterClick(null as any, index, this.collapsibles()![index], true);
+		this.cdRef.detectChanges();
+		// show() is called from scripting, the opened collapsible can be outside the visible area: scroll it into view
+		// (after the render, so a collapsible closed above it by accordion mode no longer takes up space)
+		setTimeout(() => {
+			const collapsibleElement = this.document.getElementById(this.servoyApi().getMarkupId() + '-' + index);
+			collapsibleElement?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+		});
 	}
 
 	hide(index: number) {
