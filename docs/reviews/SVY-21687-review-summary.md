@@ -1,71 +1,55 @@
 # SVY-21687 review summary: keep component placeholders in the getFormLayout sample-data render
 
-**Risk: MODERATE.** In the 2026.12 sample-data render, imagelabel now shows its `label.png` placeholder even when a real `media` is set. No touched component has been checked in a real getFormLayout render, only in unit tests that simulate the mode.
+**Risk: MODERATE at review, both findings fixed afterwards.** The review found two problems. Gabor fixed both on 7 Dec, and the case was resolved without a live retest of the fixes.
 
 **Scope reviewed:**
 - aggridcomponents `7db4164`
 - bootstrapcomponents `92c3fa4`
 - servoy-extra-components `f2abb80` and `f8da965` (line endings only)
 
-All four commits are on `master`. This summary covers all three repos.
+Follow-up fixes, also on `master`:
+- servoy-extra-components `202164d` (imagelabel)
+- aggridcomponents `5362b52` (aggrid hint)
 
 **What changed:** each repo gets a package-local helper, `isInDesignerOrSampleData(api)` in `src/sampledata.ts`. It returns true in the form editor, or when the core 2026.12 `ServoyApi.isInSampleDataMode()` exists and returns true. It looks the method up before calling it, so on a 2026.9 `@servoy/public` it behaves like `isInDesigner()`. The helper replaces `isInDesigner()` in these placeholder branches:
 - extra: treeview, dbtreeview, youtubevideoembedder, imagelabel
 - bootstrap: imagemedia, tablesspanel, accordion
-- aggrid: `DataGrid.showEditorHint()`
+- aggrid: `DataGrid.showEditorHint()` (later reverted, see below)
 
 The treeview placeholder also renders for real now. Before, it never set `isTreeReady`, so it never showed.
 
-**Release target: INDETERMINATE.** The Fix Version 2026.12 is a core version, and no comment names a package release. Package versions on master:
+**Release target: INDETERMINATE.** The Fix Version 2026.12 is a core version, and no comment names a package release. Package versions on master at review time:
 - aggridcomponents `2026.9.3-pre`
 - bootstrapcomponents `2026.9.2-pre`
 - servoy-extra-components `2026.9.2-pre`
 
 Confirm which package releases ship this alongside the 2026.12 core.
 
-## Manual test plan
+## Findings and outcome
+1. **imagelabel showed `label.png` instead of a configured `media` in the sample-data render.** Confirmed live on 2026.12. With `sampleData=false` the real image showed. Fixed in `202164d`: the placeholder is used only when no `media` is set, like bootstrap imagemedia. Not retested live.
+2. **The aggrid "drop columns here" change had no effect.** `showEditorHint()` is only called by the legacy AngularJS templates, and the Angular `datagrid.html` never renders the hint. Confirmed live. Fixed in `5362b52` by reverting `showEditorHint()` to `isInDesigner()` and removing the helper and its tests there, so the case's "drop columns here" item no longer applies to the Angular grid.
 
-**Verifying the fix** (2026.12 core with the new package builds)
-1. Create a form with these components:
-   - treeview without a dataset
-   - dbtreeview
-   - youtubevideoembedder with `embeddedVideoURL` set
-   - bootstrap imagemedia without a dataprovider
-   - tablesspanel without a containedForm
-   - an accordion without tabs
-2. Call getFormLayout on it (sample data is on by default). Expect:
-   - treeview shows 5 placeholder rows
-   - dbtreeview shows node1..node3
-   - youtube shows the placeholder icon and no `<iframe>`
-   - imagemedia shows `media.png`
-   - tablesspanel shows "Select contained form"
-   - the accordion keeps its designed size
-3. Check network or proxy logs while step 2 runs: there should be no request to youtube.com.
-4. Repeat step 2 with the components inside a tabpanel and inside a list form component.
+## Live check on 2026.12 (before the fixes)
+Run with `getFormLayout` on a test form, with the packages loaded from source:
+- **dbtreeview:** node1..node3 rendered.
+- **treeview:** two root rows (Main group, Second group). The tree is collapsed, so Subgroup, Mark and George show only when expanded.
+- **youtube:** placeholder icon and no request to youtube.com.
+- **imagemedia:** `media.png`.
+- **accordion:** an empty accordion kept a 430×170 box.
+- **tablesspanel:** not rendered at all, with sample data on or off. This is the core template render, not this change, so its "Select contained form" text rests on unit tests. The component is deprecated in favour of `servoycore-formcontainer`.
+- **Nested form:** the same placeholders appeared inside a tabpanel.
+- **`sampleData=false`:** YouTube emits the real iframe and its youtube.com request. This predates the change and needs a decision in the core render.
 
-**Regression checks**
-1. Add an imagelabel with `media` set to a real image and run getFormLayout. Note whether it shows the image or `label.png`.
-2. Run getFormLayout with `sampleData=false` and note what the youtube embedder renders. It is expected to still emit the iframe; that behaviour existed before this change.
-3. Open forms with a treeview in the form editor, on both 2026.12 and 2026.9, in absolute and responsive layout. The tree now renders, so check its size, selection, drag and resize. Then set a real dataset and confirm it replaces the placeholder.
-4. In the runtime NG client, run a solution that uses treeview, dbtreeview, imagelabel with media, youtube, imagemedia, tablesspanel, accordion and a datagrid. For treeview, load a dataset and then clear it to empty. Everything should behave exactly as with the previous package build.
-5. On a 2026.9 core, check that the form editor preview and the `/formtemplate` render are unchanged, and that choicegroup still shows Item1..3.
+## Manual test plan (still open)
+1. **imagelabel after `202164d`:** run `getFormLayout` on a form with an imagelabel that has `media` set. Expect the configured image, and `label.png` when no media is set. Open the same form in the classic form editor. The fix also changes the editor, and Gabor did not verify how `media` resolves at design time, so look for a broken image.
+2. **Form editor, treeview:** open forms with a treeview in absolute and responsive layout, on 2026.12 and 2026.9. The placeholder tree now renders, so check its size, selection, drag and resize. Then set a real dataset and confirm it replaces the placeholder.
+3. **Runtime NG client:** run a solution using treeview (load a dataset, then clear it to empty), dbtreeview, imagelabel with media, youtube, imagemedia, accordion and a datagrid. Behaviour must match the previous package build.
+4. **2026.9 core with the new packages:** the form editor preview and the `/formtemplate` render look as before, and choicegroup still shows Item1..3.
 
-**Automated:** run `npm run test` in:
-- `servoy-extra-components/components`
-- `bootstrapcomponents/components`
-- `aggridcomponents/aggrid`
-
-These suites were not run during the review.
+**Automated:** all three suites passed on master at review time, before the fixes (extra 630, bootstrap 315, aggrid 794). Gabor could not run the aggrid specs or the build for `5362b52`, because his local `@angular/build` (22.1.6) is older than `package.json` (22.3.0). Run `npm run test` in `servoy-extra-components/components`, `bootstrapcomponents/components` and `aggridcomponents/aggrid`.
 
 ## Possible improvements / follow-ups
-- **imagelabel:** consider matching bootstrap imagemedia, which shows a configured `media` when set and uses `label.png` only when it is missing (`imagelabel.ts:32,67`).
-- **aggrid `showEditorHint()` has no Angular caller.** Only the legacy AngularJS `datasettable.html` and `groupingtable.html` call it, so the "drop columns here" hint does not appear in the NG client and `7db4164` has no visible effect. Either wire the hint into `datagrid.html` or treat the commit as a consistency-only change.
-- **dbtreeview:** `initTree()` returns the placeholder nodes in sample mode whatever `foundsettree` holds. If the core ever supplies `foundsettree` sample data, the placeholder would hide it.
-- **youtube with `sampleData=false`:** both flags are false in that mode, so the real iframe and its youtube.com request still happen. This existed before the change. Fixing it needs a core-side "design-time render" signal.
-- **API direction:** Johan's 09/Nov comment (keep sample mode hidden from components) has no recorded reply after the 18/Nov implementer comment.
-- **Cleanup:** the three identical copies of `sampledata.ts` can be replaced by a direct `isInSampleDataMode()` call once 2026.12 is the minimum `@servoy/public`.
-- **Not verified:**
-  - no real getFormLayout render
-  - no visual check of the treeview in the editor
-  - no network check of the youtube request
-  - reference search was textual only
+- **API direction:** Johan's 9 Nov comment (keep sample mode hidden from components) has no recorded reply after Gabor's 18 Nov answer.
+- **youtube with `sampleData=false`:** both flags are false, so the real iframe loads. Fixing it needs a core-side "design-time render" signal.
+- **dbtreeview:** `initTree()` returns the placeholder nodes in sample mode whatever `foundsettree` holds. If the core ever supplies `foundsettree` sample data, the placeholder would hide it. Not checked: what the core generates for `foundsettree` and for imagemedia's dataprovider.
+- **Cleanup:** the `sampledata.ts` copies in bootstrap and extra can become a direct `isInSampleDataMode()` call once 2026.12 is the minimum `@servoy/public`.
