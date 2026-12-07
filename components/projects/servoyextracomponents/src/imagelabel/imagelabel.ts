@@ -29,7 +29,7 @@ export class ServoyExtraImageLabel extends ServoyBaseComponent<HTMLImageElement>
     svyOnInit() {
         super.svyOnInit();
         this.attachHandlers();
-        if (isInDesignerOrSampleData(this.servoyApi())){
+        if (!this.media() && isInDesignerOrSampleData(this.servoyApi())) {
             this.imageURL.set(this.designerURL);
         }
     }
@@ -64,7 +64,9 @@ export class ServoyExtraImageLabel extends ServoyBaseComponent<HTMLImageElement>
     }
 
     private updateImageURL( media: any ) {
-        if (!isInDesignerOrSampleData(this.servoyApi())){
+        if (!media && isInDesignerOrSampleData(this.servoyApi())) {
+            this.imageURL.set(this.designerURL);
+        } else {
             this.imageURL.set(media);
         }
     }

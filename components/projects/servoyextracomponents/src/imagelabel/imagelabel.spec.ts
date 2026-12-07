@@ -121,7 +121,7 @@ describe('ServoyExtraImageLabel', () => {
         let designFixture: ComponentFixture<ServoyExtraImageLabel>;
         let design: ServoyExtraImageLabel;
 
-        const create = async (inDesigner: boolean, inSampleData: boolean) => {
+        const create = async (inDesigner: boolean, inSampleData: boolean, media: string | null = 'http://example.com/real.png') => {
             designFixture = TestBed.createComponent(ServoyExtraImageLabel);
             design = designFixture.componentInstance;
             const api: any = new ServoyApiTesting();
@@ -130,20 +130,38 @@ describe('ServoyExtraImageLabel', () => {
             designFixture.componentRef.setInput('servoyApi', api);
             designFixture.componentRef.setInput('enabled', true);
             designFixture.componentRef.setInput('centerImage', true);
-            designFixture.componentRef.setInput('media', 'http://example.com/real.png');
+            designFixture.componentRef.setInput('media', media);
             designFixture.componentRef.setInput('styleClass', undefined);
             designFixture.componentRef.setInput('tabSeq', undefined);
             designFixture.detectChanges();
             await designFixture.whenStable();
         };
 
-        it('shows the placeholder image and ignores the media in the designer', async () => {
+        it('shows the configured media in the designer', async () => {
             await create(true, false);
+            expect(design.imageURL()).toBe('http://example.com/real.png');
+        });
+
+        it('shows the configured media in the sample data render', async () => {
+            await create(false, true);
+            expect(design.imageURL()).toBe('http://example.com/real.png');
+        });
+
+        it('shows the placeholder image when there is no media in the designer', async () => {
+            await create(true, false, null);
             expect(design.imageURL()).toBe(placeholder);
         });
 
-        it('shows the placeholder image and ignores the media in the sample data render', async () => {
+        it('shows the placeholder image when there is no media in the sample data render', async () => {
+            await create(false, true, null);
+            expect(design.imageURL()).toBe(placeholder);
+        });
+
+        it('falls back to the placeholder when the media is cleared in the sample data render', async () => {
             await create(false, true);
+            designFixture.componentRef.setInput('media', undefined);
+            designFixture.detectChanges();
+            await designFixture.whenStable();
             expect(design.imageURL()).toBe(placeholder);
         });
 
