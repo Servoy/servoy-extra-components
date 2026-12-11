@@ -4,3 +4,5 @@ allowBuilds:
   lmdb: true
   msgpackr-extract: true
 
+minimumReleaseAgeExclude:
+  - '@servoy/ngx-slider@22.3.0'

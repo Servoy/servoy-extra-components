@@ -188,9 +188,6 @@ importers:
       '@ali-hm/angular-tree-component':
         specifier: 22.0.7
         version: 22.0.7(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))
-      '@angular-slider/ngx-slider':
-        specifier: 22.0.0
-        version: 22.0.0(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/forms@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/platform-browser@22.3.2(@angular/animations@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(rxjs@7.8.2))
       '@angular/animations':
         specifier: 22.3.2
         version: 22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))
@@ -221,6 +218,9 @@ importers:
       '@servoy/ngx-lightbox':
         specifier: 4.0.1
         version: 4.0.1(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/platform-browser@22.3.2(@angular/animations@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(@types/file-saver@2.0.7)(rxjs@7.8.2)
+      '@servoy/ngx-slider':
+        specifier: 22.3.0
+        version: 22.3.0
       '@servoy/public':
         specifier: 2026.9.5
         version: 2026.9.5
@@ -431,13 +431,6 @@ packages:
       '@typescript-eslint/utils': ^8.0.0
       eslint: ^9.0.0 || ^10.0.0
       typescript: '*'
-
-  '@angular-slider/ngx-slider@22.0.0':
-    resolution: {integrity: sha512-Um022ttV0hlhOi1oa16KgdVJcHYIFKL0Rg1S01mzQo+l1Sc1GMiYix6dOw1v4W7A6OhgtX3tfwOMAELd8UlwGA==}
-    peerDependencies:
-      '@angular/common': ^22.0.1
-      '@angular/core': ^22.0.1
-      '@angular/forms': ^22.0.1
 
   '@angular/animations@22.3.2':
     resolution: {integrity: sha512-nCrVV/c35GAkXikuP9qAObiY4fyZJt/+ckFabHwNFWsIC5PfMh1xeOFV3NIXO+z2vOArQb49K639P2jqHMl5+Q==}
@@ -1747,6 +1740,9 @@ packages:
       '@angular/platform-browser': ^22.0.0
       rxjs: ^7.0.0
 
+  '@servoy/ngx-slider@22.3.0':
+    resolution: {integrity: sha512-PbDu+SqgeJV19x5Ro9oDccAcQsAfZd9HbbznuJh0uRBtlt2tH/bjjbwo51DEXepjaDRtS8hHkbGETKE+RpzajQ==}
+
   '@servoy/public@2026.9.5':
     resolution: {integrity: sha512-k822gV4r5TtgnEpYDAjiHxFC64vJfYE9U7c7hHV7+rrvqB3QC3JWb5biybCilmWTyzuQVJwejSxr2FxoepEfAA==}
 
@@ -2248,6 +2244,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -3638,15 +3635,6 @@ snapshots:
       eslint: 10.16.0(supports-color@8.1.1)
       typescript: 6.0.3
 
-  '@angular-slider/ngx-slider@22.0.0(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/forms@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/platform-browser@22.3.2(@angular/animations@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(rxjs@7.8.2))':
-    dependencies:
-      '@angular/common': 22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
-      '@angular/core': 22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)
-      '@angular/forms': 22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/platform-browser@22.3.2(@angular/animations@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(rxjs@7.8.2)
-      detect-passive-events: 2.0.3
-      rxjs: 7.8.2
-      tslib: 2.9.1
-
   '@angular/animations@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))':
     dependencies:
       '@angular/core': 22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)
@@ -4646,6 +4634,12 @@ snapshots:
       rxjs: 7.8.2
     transitivePeerDependencies:
       - '@types/file-saver'
+
+  '@servoy/ngx-slider@22.3.0':
+    dependencies:
+      detect-passive-events: 2.0.3
+      rxjs: 7.8.2
+      tslib: 2.9.1
 
   '@servoy/public@2026.9.5':
     dependencies:

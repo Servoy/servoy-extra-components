@@ -49,7 +49,7 @@
               "@uppy/store-default",
               "@uppy/utils",
               "@uppy/webcam",
-              "@angular-slider/ngx-slider",
+              "@servoy/ngx-slider",
               "angular-resizable-element",
               "ng-select2-component",
               "@tinymce/tinymce-angular",

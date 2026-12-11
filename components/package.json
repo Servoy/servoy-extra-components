@@ -20,7 +20,7 @@
   "packageManager": "pnpm@12.26.0",
   "dependencies": {
     "@ali-hm/angular-tree-component": "22.0.7",
-    "@angular-slider/ngx-slider": "22.0.0",
+    "@servoy/ngx-slider": "22.3.0",
     "@angular/animations": "22.3.2",
     "@angular/cdk": "22.3.2",
     "@angular/common": "22.3.2",

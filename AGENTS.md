@@ -161,7 +161,7 @@ When adding a new component:
 | `@ng-bootstrap/ng-bootstrap` | Bootstrap widgets for Angular |
 | `@angular/cdk` | Angular CDK (drag-drop, overlay, etc.) |
 | `@ali-hm/angular-tree-component` | Tree component (dbtreeview, treeview) |
-| `@angular-slider/ngx-slider` | Slider component |
+| `@servoy/ngx-slider` | Slider component |
 | `tinymce` / `@tinymce/tinymce-angular` | WYSIWYG editor (htmlarea); tinymce pinned to 6.x on purpose, see Gotchas |
 | `@uppy/*` | File upload suite (multifileupload) |
 | `@servoy/canvas-gauges` | Gauge rendering |

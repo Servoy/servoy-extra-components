@@ -1,6 +1,6 @@
-import { PointerType, ChangeContext, LabelType, Options } from '@angular-slider/ngx-slider';
+import { PointerType, ChangeContext, LabelType, Options } from '@servoy/ngx-slider';
 import { Component, SimpleChanges, ChangeDetectionStrategy, inject, input, output, EventEmitter, signal } from '@angular/core';
-import { NgxSliderModule } from '@angular-slider/ngx-slider';
+import { NgxSliderModule } from '@servoy/ngx-slider';
 import { Format, ServoyBaseComponent } from '@servoy/public'
 
 import { FormattingService } from '@servoy/public';
@@ -80,16 +80,6 @@ export class ServoyExtraSlider extends ServoyBaseComponent<HTMLDivElement> {
         // these options must be initialized otherwise dataprovider is not displayed in ui
         this.setNewOptions('ceil', this.ceilValue(this.ceil()));
         this.setNewOptions('floor', this.floor());
-    }
-
-    ngAfterViewInit() {
-        super.ngAfterViewInit();
-        // ngx-slider turns on its class.animate host binding in a setTimeout queued from its own
-        // ngAfterViewInit, without notifying Angular. Under zoneless change detection nothing
-        // re-renders that binding, so the dev-mode no-changes check reports NG0100 (SVY-21678).
-        // The child's timeout is queued before this one, so marking this view for check here
-        // lets a real change detection pass pick up the new class value.
-        setTimeout(() => this.cdRef.markForCheck());
     }
 
     svyOnChanges(changes: SimpleChanges) {
