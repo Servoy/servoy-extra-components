@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, SimpleChanges, inject, input, output, viewChild, signal } from '@angular/core';
 import { LoggerFactory, ServoyBaseComponent, IFoundsetTree, ServoyPublicService, EventLike, JSEvent } from '@servoy/public';
-import { IActionMapping, ITreeOptions, TreeComponent, TreeNode } from '@ali-hm/angular-tree-component';
+import { IActionMapping, ITreeNode, ITreeOptions, TreeComponent, TreeNode } from '@ali-hm/angular-tree-component';
 import { TreeModule } from '@ali-hm/angular-tree-component';
 import { isInDesignerOrSampleData } from '../sampledata';
 
@@ -198,7 +198,7 @@ export class ServoyExtraDbtreeview extends ServoyBaseComponent<HTMLDivElement> i
         }
     }
 
-    async getChildren(node: TreeNode): Promise<ChildNode[]> {
+    async getChildren(node: ITreeNode): Promise<ChildNode[]> {
         const children: ChildNode[] = [];
         this.gettingChildren = true;
         const nodes = await this.foundsettree()!.getChildren(node.data.id, node.data.level);
