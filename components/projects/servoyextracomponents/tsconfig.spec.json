@@ -2,7 +2,8 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "outDir": "../../out-tsc/spec",
-    "types": ["node"]
+    "types": ["node"],
+    "skipLibCheck": true
   },
   "files": [],
   "include": [
